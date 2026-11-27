@@ -1,10 +1,20 @@
-
+import os
 from tkinter import *
+from PIL import Image, ImageTk
 from random import randint, choice
+import tkinter as tk
+import ctypes
+
+def play_sound(path, alias):
+    winmm = ctypes.windll.winmm
+    winmm.mciSendStringW(f"close {alias}", None, 0, None)
+    winmm.mciSendStringW(f'open "{path}" alias {alias}', None, 0, None)
+    winmm.mciSendStringW(f"play {alias}", None, 0, None)
 
 root = Tk()
 root.title("Maths Challenge")
-root.geometry("400x350")
+root.geometry("400x400")
+root.resizable(False, False)
 
 # Game variables
 score = 0
@@ -69,22 +79,27 @@ Button(
     menu_frame,
     text="Easy",
     width=15,
-    command=lambda: start_game("Easy")
+    command=lambda: start_game("Easy"),
+    bg=("green")
 ).pack(pady=5)
 
 Button(
     menu_frame,
     text="Moderate",
     width=15,
-    command=lambda: start_game("Moderate")
+    command=lambda: start_game("Moderate"),
+    bg=("orange")
 ).pack(pady=5)
 
 Button(
     menu_frame,
     text="Advanced",
     width=15,
-    command=lambda: start_game("Advanced")
+    command=lambda: start_game("Advanced"),
+    bg=("red")
 ).pack(pady=5)
+
+#Background images
 
 # QUIZ SCREEN
 
@@ -173,16 +188,15 @@ def check_answer():
 
         else:
 
-            if attempts >= 3:
+            if attempts == 3:
                 result.config(
                     text=f"Out of attempts! Answer: {answer}"
-                )
-
-                question_active = False
-                root.after(1500, next_question)
+                 )
 
             else:
-                result.config(text="Wrong! Try again.")
+                play_sound(r"C:\Users\Jorell\Downloads\Codelab Assessment True\sounds3\Wrong Answer Sound effect.mp3", "wrong")
+                question_active = False
+                root.after(1500, next_question)
 
     except ValueError:
         result.config(text="Please enter a number!")
@@ -203,7 +217,7 @@ def next_question():
 # FINAL RESULTS
 
 def finish_game():
-
+    
     percentage = score
 
     if percentage >= 90:
@@ -217,6 +231,10 @@ def finish_game():
     else:
         grade = "F"
 
+    if grade == "F":
+        play_sound(r"C:\Users\Jorell\Downloads\Codelab Assessment True\sounds3\Sad Trombone - Sound Effect (HD).mp3", "fail")
+    else:
+        play_sound(r"C:\Users\Jorell\Downloads\Codelab Assessment True\sounds3\Confetti pop with sound effect #2.mp3", "confetti")
     question.config(text="Quiz Completed!")
 
     counter.config(text="Final Results")
